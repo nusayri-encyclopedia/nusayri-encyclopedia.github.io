@@ -28,6 +28,7 @@ const paras = t.text.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
 const isNumNote = (p) => /^\d{1,2}[.)]/.test(p);
 const isSource = (p) => p.startsWith('المصدر:');
 const isNotice = (p) => p.startsWith('تنبيه');
+const CLSPREF = /^\u27E6(fn-author|fn-translator|fn-reviewer)\u27E7\s*/;
 const isHeading = (p) =>
   p.length >= 4 && p.length <= 85 && !isNumNote(p) && !isSource(p) && !isNotice(p) && !/[.!؟?…»]$/.test(p);
 
@@ -39,15 +40,18 @@ const blocks = []; // {kind:'h'|'p'|'note'|'src'|'fn', html|text, id?}
 let inNotes = false;
 body.forEach((p, i) => {
   const pi = kicker ? i + 1 : i; // index into paras (matches extractor block numbering)
+  let cx = '';
+  const cxm = p.match(CLSPREF);
+  if (cxm) { cx = cxm[1]; p = p.slice(cxm[0].length).trim(); if (!p) return; }
   if (isSource(p)) { blocks.push({ kind: 'src', text: p, pi }); return; }
-  if (isNotice(p)) { blocks.push({ kind: 'note', text: p, pi }); return; }
+  if (isNotice(p)) { blocks.push({ kind: 'note', text: p, pi, cx: cx || (p.startsWith('تنبيه من الموقع') ? 'fn-reviewer' : 'fn-translator') }); return; }
   if (isHeading(p)) {
     inNotes = /^ملاحظات/.test(p);
     blocks.push({ kind: 'h', text: p, id: 's' + blocks.length, notes: inNotes, pi });
     return;
   }
-  if (inNotes && isNumNote(p)) { blocks.push({ kind: 'fn', html: markPages(p), pi }); return; }
-  blocks.push({ kind: 'p', html: markPages(p), pi });
+  if (inNotes && isNumNote(p)) { blocks.push({ kind: 'fn', html: markPages(p), pi, cx }); return; }
+  blocks.push({ kind: 'p', html: markPages(p), pi, cx });
 });
 
 const shown = blocks.filter((x) => x.kind !== 'src');
@@ -88,7 +92,7 @@ const h = hijriYear(t.year);
     </div>
   )}
   {srcUrl && <p class="srccard">المصدر الأصلي: <a href={srcUrl} dir="ltr">{srcUrl}</a></p>}
-  <p class="note">الأسماء المحرفة والأرقام تحتاج مراجعة مع المصدر. هذه الترجمة غير محققة بعد.</p>
+  <p class="note fn-reviewer">الأسماء المحرفة والأرقام تحتاج مراجعة مع المصدر. هذه الترجمة غير محققة بعد.</p>
 
   {mapData && (
     <section class="mapcard" data-pagefind-ignore>
@@ -165,6 +169,14 @@ const h = hijriYear(t.year);
     </section>
   )}
 
+  <div class="cxlegend" data-pagefind-ignore>
+    <span class="cxlt">دليل الألوان:</span>
+    <span class="cxl"><i class="cxsw cxb"></i>متن الترجمة</span>
+    <span class="cxl"><i class="cxsw cxa"></i>حاشية المؤلف في الأصل</span>
+    <span class="cxl"><i class="cxsw cxt"></i>حاشية المترجم</span>
+    <span class="cxl"><i class="cxsw cxr"></i>ملاحظة المراجع أو الموقع</span>
+  </div>
+
   <div class="article-wrap">
     <div class="body">
       {shown.map((x, i) => (
@@ -172,10 +184,10 @@ const h = hijriYear(t.year);
           {x.kind === 'h'
             ? <h2 id={x.id}>{x.text}</h2>
             : x.kind === 'note'
-            ? <p class="note">{x.text}</p>
+            ? <p class={'note' + (x.cx ? ' ' + x.cx : '')}>{x.text}</p>
             : x.kind === 'fn'
-            ? <p class="fn" set:html={x.html} />
-            : <p class={i === ledeIdx ? 'lede' : ''} set:html={x.html} />}
+            ? <p class={'fn' + (x.cx ? ' ' + x.cx : '')} set:html={x.html} />
+            : <p class={(i === ledeIdx ? 'lede' : '') + (x.cx ? ' ' + x.cx : '')} set:html={x.html} />}
           {(imgAfter[x.pi] || []).map((im) => (
             <figure class="srcimg" data-pagefind-ignore>
               <a href={b + '/img/' + t.id + '/' + im.f} target="_blank" rel="noopener"><img src={b + '/img/' + t.id + '/' + im.f} alt={im.cap || 'صورة من المصدر الأصلي'} loading="lazy" /></a>
@@ -196,6 +208,24 @@ const h = hijriYear(t.year);
   </div>
 
   <style>
+    .cxlegend{display:flex;gap:16px;flex-wrap:wrap;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:8px 14px;margin:0 0 1.6em;font-size:14px;color:var(--mut)}
+    .cxlt{font-weight:700;color:var(--acc)}
+    .cxl{display:inline-flex;align-items:center;gap:6px}
+    .cxsw{display:inline-block;width:14px;height:14px;border-radius:4px;border:1px solid rgba(0,0,0,.18)}
+    .cxsw.cxb{background:#1F3A5F}
+    .cxsw.cxa{background:#1B6B3A}
+    .cxsw.cxt{background:#B45309}
+    .cxsw.cxr{background:#6B21A8}
+    .body p{color:#1F3A5F}
+    .body p.fn{color:#5c4e36}
+    .body p.note{color:#5d4a22}
+    .body p.fn-author{color:#1B6B3A}
+    .body p.fn-translator{color:#B45309}
+    .body p.fn-reviewer{color:#6B21A8}
+    .body p.fn-author .pg,.body p.fn-translator .pg,.body p.fn-reviewer .pg{background:transparent;color:inherit;opacity:.78;border:1px solid currentColor}
+    @media print{
+      .cxlegend,.cxsw,.body p,.body p.fn-author,.body p.fn-translator,.body p.fn-reviewer{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+    }
     .tagsrow{margin-top:-.4em}
     .tblwrap{overflow-x:auto;margin:0 0 1.6em;border:1px solid var(--line);border-radius:10px}
     table.vt{border-collapse:collapse;width:100%;font-size:15px;background:var(--paper)}
