@@ -24,6 +24,13 @@ const imgAfter = {};
 (imgsAll[t.id] || []).forEach((im) => { (imgAfter[im.after] = imgAfter[im.after] || []).push(im); });
 
 const esc = (s) => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const escAttr = (s) => esc(s).replace(/"/g,'&quot;');
+const srcHtml = (s) => {
+  const m = s.match(/https?:\/\/\S+/);
+  if (!m) return { html: markPages(s), url: null };
+  const u = escAttr(m[0]);
+  return { html: esc(s.slice(0, m.index)) + '<a href="' + u + '" dir="ltr">' + u + '</a>' + esc(s.slice(m.index + m[0].length)), url: m[0] };
+};
 const markPages = (s) => s.startsWith('<div class="tblwrap">') ? s : esc(s).replace(/\[ص[^\]]*\]/g, (m) => `<span class="pg">${m}</span>`);
 
 const paras = t.text.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
@@ -45,7 +52,7 @@ body.forEach((p, i) => {
   let cx = '';
   const cxm = p.match(CLSPREF);
   if (cxm) { cx = cxm[1]; p = p.slice(cxm[0].length).trim(); if (!p) return; }
-  if (isSource(p)) { blocks.push({ kind: 'src', text: p, pi }); return; }
+  if (isSource(p)) { blocks.push({ kind: 'src', text: p, pi, cx, ...srcHtml(p) }); return; }
   if (isNotice(p)) { blocks.push({ kind: 'note', text: p, pi, cx: cx || (p.startsWith('تنبيه من الموقع') ? 'fn-reviewer' : 'fn-translator') }); return; }
   if (isHeading(p)) {
     inNotes = /^ملاحظات/.test(p);
@@ -56,11 +63,11 @@ body.forEach((p, i) => {
   blocks.push({ kind: 'p', html: markPages(p), pi, cx });
 });
 
-const shown = blocks.filter((x) => x.kind !== 'src');
+const shown = blocks;
 const ledeIdx = shown.findIndex((x) => x.kind === 'p');
 const heads = blocks.filter((x) => x.kind === 'h' && !x.notes);
 const toc = heads.length >= 2 ? heads : blocks.filter((x) => x.kind === 'h');
-const srcUrl = blocks.find((x) => x.kind === 'src')?.text.match(/https?:\/\/\S+/)?.[0];
+
 const h = hijriYear(t.year);
 ---
 <L title={t.title} mainClass="wide">
@@ -100,7 +107,7 @@ const h = hijriYear(t.year);
       {(stAll.works[t.id].s || []).map((k) => <a class="tag tagst2" href={b+'/types/#'+k}>{stAll.labels[k]} (فرعي)</a>)}
     </div>
   )}
-  {srcUrl && <p class="srccard">المصدر الأصلي: <a href={srcUrl} dir="ltr">{srcUrl}</a></p>}
+
   <p class="note fn-reviewer">الأسماء المحرفة والأرقام تحتاج مراجعة مع المصدر. هذه الترجمة غير محققة بعد.</p>
 
   {mapData && (
@@ -196,6 +203,8 @@ const h = hijriYear(t.year);
             ? <p class={'note' + (x.cx ? ' ' + x.cx : '')}>{x.text}</p>
             : x.kind === 'fn'
             ? <p class={'fn' + (x.cx ? ' ' + x.cx : '')} set:html={x.html} />
+            : x.kind === 'src'
+            ? <p class={(x.url ? 'srccard' : '') + (x.cx ? ' ' + x.cx : '')} set:html={x.html} />
             : <p class={(i === ledeIdx ? 'lede' : '') + (x.cx ? ' ' + x.cx : '')} set:html={x.html} />}
           {(imgAfter[x.pi] || []).map((im) => (
             <figure class="srcimg" data-pagefind-ignore>
