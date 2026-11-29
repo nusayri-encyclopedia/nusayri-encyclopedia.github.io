@@ -23,7 +23,7 @@ jobs:
       - run: npm install
       - name: Fetch texts
         run: |
-          for Z in 1l29C7yExrICVs-6T0kiyRWjV7-8kVAkB 1j3tsyb11rG9Wv9W3_izmSOzvmhh4NbSy 1-lWfJPM3dYk7F7ZM25OJTKOyMAfIGZCL 1BJgaucBHKymnHXe9RwfJcuPxTxJYvR82 1IOfM4kW4dQJZMRfqx88mCz94GOHvhUTD; do
+          for Z in 1l29C7yExrICVs-6T0kiyRWjV7-8kVAkB 1j3tsyb11rG9Wv9W3_izmSOzvmhh4NbSy 1-lWfJPM3dYk7F7ZM25OJTKOyMAfIGZCL 1BJgaucBHKymnHXe9RwfJcuPxTxJYvR82 1IOfM4kW4dQJZMRfqx88mCz94GOHvhUTD 14tDWser-SXOZA88ktwVTRa0Um1BHdVg0; do
             curl -sL "https://drive.google.com/uc?export=download&confirm=t&id=$Z" -o z.zip && unzip -o z.zip -d src/data && rm z.zip
           done
           mkdir -p public/brand && cp src/data/brand/*.png public/brand/ && rm -rf src/data/brand
