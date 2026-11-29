@@ -1,0 +1,47 @@
+---
+import L from '../../layouts/L.astro';
+import fs from 'node:fs';
+const texts = JSON.parse(fs.readFileSync('src/data/texts.json', 'utf-8'));
+const full = new Set(JSON.parse(fs.readFileSync('src/data/fulltexts.json','utf-8')).map((x)=>x.id));
+let stAll = {labels:{},order:[],works:{}};
+try { stAll = JSON.parse(fs.readFileSync('src/data/sourcetypes.json','utf-8')); } catch(e) {}
+const b = import.meta.env.BASE_URL.replace(/\/$/, '');
+const byId = Object.fromEntries(texts.map((r)=>[r.id,r]));
+const groups = stAll.order.map((k)=>({
+  k,
+  lbl: stAll.labels[k],
+  rows: Object.entries(stAll.works)
+    .filter(([id,w])=>w.p===k && byId[id])
+    .map(([id])=>byId[id])
+    .sort((a,c)=>(a.year||'9999').localeCompare(c.year||'9999')),
+}));
+const typed = Object.keys(stAll.works).filter((id)=>byId[id]).length;
+---
+<L title="أنواع المصادر" mainClass="wide">
+<h1>أنواع المصادر</h1>
+<p class="mut">تصنيف نصوص الموسوعة ({typed} مصدرًا) بحسب نوع المصدر. لكل عمل نوع رئيسي واحد؛ وإن انطبق عليه أكثر من نوع عُرضت بقية الأنواع بوصفها ثانوية. الوسوم الموضوعية والجغرافية في <a href={b+'/texts/'}>سجل النصوص</a> كما هي.</p>
+<nav class="typenav">
+  {groups.map((g)=><a href={'#'+g.k}>{g.lbl} ({g.rows.length})</a>)}
+</nav>
+{groups.map((g)=>(
+  <section id={g.k}>
+    <h2>{g.lbl} <span class="mut">({g.rows.length})</span></h2>
+    {g.rows.length===0 && <p class="mut">لا أعمال من هذا النوع بعد.</p>}
+    {g.rows.map((r)=>(
+      <div class="strow">
+        {full.has(r.id)
+          ? <a href={b+'/texts/'+r.id+'/'}>{r.name}</a>
+          : <span>{r.name}</span>}
+        {r.year && <span class="tag">{r.year}</span>}
+        {(stAll.works[r.id]?.s || []).map((k)=><span class="tag tagst2">أيضًا: {stAll.labels[k]}</span>)}
+      </div>
+    ))}
+  </section>
+))}
+<style>
+.typenav{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 4px}
+.typenav a{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:4px 12px;font-size:14.5px;text-decoration:none}
+.strow{border-bottom:1px solid var(--line);padding:8px 4px;display:flex;gap:8px;flex-wrap:wrap;align-items:baseline}
+.strow a{text-decoration:none;font-size:17.5px}
+</style>
+</L>
