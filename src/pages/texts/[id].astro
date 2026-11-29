@@ -14,6 +14,8 @@ let tagsAll = {};
 try { tagsAll = JSON.parse(fs.readFileSync('src/data/tags.json', 'utf-8')); } catch (e) {}
 let mapsAll = {};
 try { mapsAll = JSON.parse(fs.readFileSync('src/data/maps.json', 'utf-8')); } catch (e) {}
+let stAll = {labels:{},order:[],works:{}};
+try { stAll = JSON.parse(fs.readFileSync('src/data/sourcetypes.json', 'utf-8')); } catch (e) {}
 const tg = tagsAll[t.id] || null;
 const mapData = mapsAll[t.id] || null;
 let imgsAll = {};
@@ -89,6 +91,13 @@ const h = hijriYear(t.year);
       {(tg.c || []).map((x) => <span class="tag tagc">{x}</span>)}
       {(tg.r || []).map((x) => <span class="tag tagr">{x}</span>)}
       {tg.p && <span class="tag">{tg.p}</span>}
+    </div>
+  )}
+  {stAll.works[t.id] && (
+    <div class="meta tagsrow">
+      <span class="mut" style="font-size:13.5px">نوع المصدر:</span>
+      <a class="tag tagst" href={b+'/types/#'+stAll.works[t.id].p}>{stAll.labels[stAll.works[t.id].p]}</a>
+      {(stAll.works[t.id].s || []).map((k) => <a class="tag tagst2" href={b+'/types/#'+k}>{stAll.labels[k]} (فرعي)</a>)}
     </div>
   )}
   {srcUrl && <p class="srccard">المصدر الأصلي: <a href={srcUrl} dir="ltr">{srcUrl}</a></p>}
