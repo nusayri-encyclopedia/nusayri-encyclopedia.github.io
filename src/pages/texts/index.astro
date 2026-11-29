@@ -8,6 +8,8 @@ let aliases = {};
 try { aliases = JSON.parse(fs.readFileSync('src/data/aliases.json','utf-8')); } catch(e) {}
 let tagsAll = {};
 try { tagsAll = JSON.parse(fs.readFileSync('src/data/tags.json','utf-8')); } catch(e) {}
+let stAll = {labels:{},order:[],works:{}};
+try { stAll = JSON.parse(fs.readFileSync('src/data/sourcetypes.json','utf-8')); } catch(e) {}
 const b = import.meta.env.BASE_URL.replace(/\/$/, '');
 const rows=[...texts].sort((a,b)=>(a.year||'9999').localeCompare(b.year||'9999'));
 const pub = rows.filter(r=>full.has(r.id)).length;
@@ -26,10 +28,11 @@ const periods = [...new Set(rows.map(r=>tagsAll[r.id]?.p).filter(Boolean))].sort
   <select id="fc"><option value="">الجماعة: الكل</option>{comms.map(g=><option value={g}>{g}</option>)}</select>
   <select id="fr"><option value="">المنطقة: الكل</option>{regions.map(g=><option value={g}>{g}</option>)}</select>
   <select id="fp"><option value="">الفترة: الكل</option>{periods.map(g=><option value={g}>{g}</option>)}</select>
+  <select id="fs"><option value="">نوع المصدر: الكل</option>{stAll.order.map(k=><option value={k}>{stAll.labels[k]}</option>)}</select>
 </div>
 <div id="t">
 {rows.map(r=>{const tg=tagsAll[r.id]; return (
-  <div class="it" data-a={aliases[r.id]||''} data-g={(tg?.g||[]).join('|')} data-c={(tg?.c||[]).join('|')} data-r={(tg?.r||[]).join('|')} data-p={tg?.p||''} style="border-bottom:1px solid var(--line);padding:10px 4px;overflow-wrap:anywhere">
+  <div class="it" data-a={aliases[r.id]||''} data-g={(tg?.g||[]).join('|')} data-c={(tg?.c||[]).join('|')} data-r={(tg?.r||[]).join('|')} data-p={tg?.p||''} data-st={stAll.works[r.id]?.p||''} style="border-bottom:1px solid var(--line);padding:10px 4px;overflow-wrap:anywhere">
     <div>
       {full.has(r.id)
         ? <a href={b+'/texts/'+r.id+'/'} style="font-weight:700;font-size:18.5px;text-decoration:none">{r.name}</a>
@@ -45,6 +48,7 @@ const periods = [...new Set(rows.map(r=>tagsAll[r.id]?.p).filter(Boolean))].sort
       {(tg?.g||[]).map(x=><span class="tag tagg">{x}</span>)}
       {(tg?.c||[]).map(x=><span class="tag tagc">{x}</span>)}
       {(tg?.r||[]).map(x=><span class="tag tagr">{x}</span>)}
+      {stAll.works[r.id] && <span class="tag tagst">{stAll.labels[stAll.works[r.id].p]}</span>}
     </div>
   </div>
 )})}
@@ -59,7 +63,7 @@ const periods = [...new Set(rows.map(r=>tagsAll[r.id]?.p).filter(Boolean))].sort
 <script is:inline>
 const q=document.getElementById('q');
 const norm=s=>s.toLowerCase().replace(/[ً-ْٰـ]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه');
-const sel={g:'',c:'',r:'',p:''};
+const sel={g:'',c:'',r:'',p:'',st:''};
 function apply(){
   const v=norm(q.value.trim());
   document.querySelectorAll('#t .it').forEach(r=>{
@@ -68,11 +72,12 @@ function apply(){
     if(ok && sel.c) ok = (r.dataset.c||'').split('|').includes(sel.c);
     if(ok && sel.r) ok = (r.dataset.r||'').split('|').includes(sel.r);
     if(ok && sel.p) ok = (r.dataset.p||'')===sel.p;
+    if(ok && sel.st) ok = (r.dataset.st||'')===sel.st;
     r.style.display = ok ? '' : 'none';
   });
 }
 q.oninput=apply;
-[['fg','g'],['fc','c'],['fr','r'],['fp','p']].forEach(([id,k])=>{
+[['fg','g'],['fc','c'],['fr','r'],['fp','p'],['fs','st']].forEach(([id,k])=>{
   document.getElementById(id).onchange=e=>{sel[k]=e.target.value;apply()};
 });
 </script>
