@@ -5,7 +5,7 @@ const order=['الجبل النصيري والساحل','لبنان','الشام
 const groups=order.map(t=>({t,items:maps.filter(m=>m.type===t).sort((a,b)=>a.date.localeCompare(b.date))})).filter(g=>g.items.length);
 ---
 <L title="الخرائط"><h1>الخرائط</h1>
-<p class="note">{maps.length} خريطة قديمة (قبل 1920) من نطاقات عامة، مع المصدر والرخصة. النقر على الخريطة يفتح نسخة أكبر. الصور المعروضة مصغّرة، والأصل بدقة عالية عبر صفحة المصدر.</p>
+<p class="note">{maps.length} خريطة قديمة (قبل 1920) من نطاقات عامة أو من مجموعات برخص غير تجارية، مع المصدر والرخصة والنسب على كل خريطة. النقر على الخريطة يفتح نسخة أكبر. الصور المعروضة مصغّرة، والأصل بدقة عالية عبر صفحة المصدر.</p>
 <style>
 .mg{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin-bottom:28px}
 .mg figure{margin:0;background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden}
@@ -17,6 +17,6 @@ const groups=order.map(t=>({t,items:maps.filter(m=>m.type===t).sort((a,b)=>a.dat
 {g.items.map(p=><figure>
 <a href={th(p.o,2400)} target="_blank" rel="noopener"><img src={th(p.o,600)} alt={p.title} loading="lazy"/></a>
 <figcaption><b>{p.title}</b><br/><span class="mut">{p.date} · {p.artist}</span><br/>
-<a href={p.license_link} target="_blank" rel="noopener">{p.license}</a> · <a href={p.source_url} target="_blank" rel="noopener">صفحة المصدر (ويكيميديا كومنز)</a></figcaption></figure>)}
+<a href={p.license_link} target="_blank" rel="noopener">{p.license}</a> · <a href={p.source_url} target="_blank" rel="noopener">{p.credit?'صفحة المصدر (archive.org)':'صفحة المصدر (ويكيميديا كومنز)'}</a>{p.full_url&&<> · <a href={p.full_url} target="_blank" rel="noopener">الأصل بدقة كاملة</a></>}{p.credit&&<><br/><span class="mut">{p.credit}</span></>}</figcaption></figure>)}
 </div></section>)}
 </L>
