@@ -17,6 +17,6 @@ const groups=order.map(t=>({t,items:maps.filter(m=>m.type===t).sort((a,b)=>a.dat
 {g.items.map(p=><figure>
 <a href={th(p.o,2400)} target="_blank" rel="noopener"><img src={th(p.o,600)} alt={p.title} loading="lazy"/></a>
 <figcaption><b>{p.title}</b><br/><span class="mut">{p.date} · {p.artist}</span><br/>
-<a href={p.license_link} target="_blank" rel="noopener">{p.license}</a> · <a href={p.source_url} target="_blank" rel="noopener">{p.credit?'صفحة المصدر (archive.org)':'صفحة المصدر (ويكيميديا كومنز)'}</a>{p.full_url&&<> · <a href={p.full_url} target="_blank" rel="noopener">الأصل بدقة كاملة</a></>}{p.credit&&<><br/><span class="mut">{p.credit}</span></>}</figcaption></figure>)}
+<a href={p.license_link} target="_blank" rel="noopener">{p.license}</a> · <a href={p.source_url} target="_blank" rel="noopener">{p.source_url.includes('archive.org')?'صفحة المصدر (archive.org)':'صفحة المصدر (ويكيميديا كومنز)'}</a>{p.full_url&&<> · <a href={p.full_url} target="_blank" rel="noopener">الأصل بدقة كاملة</a></>}{p.credit&&<><br/><span class="mut">{p.credit}</span></>}</figcaption></figure>)}
 </div></section>)}
 </L>
