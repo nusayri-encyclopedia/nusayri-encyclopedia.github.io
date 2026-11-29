@@ -1,0 +1,22 @@
+---
+import L from '../../layouts/L.astro';import maps from '../../data/maplib.json';
+const th=(id,w)=>'https://drive.google.com/thumbnail?id='+id+'&sz=w'+w;
+const order=['الجبل النصيري والساحل','لبنان','الشام','الدولة العثمانية وآسيا الصغرى والعراق'];
+const groups=order.map(t=>({t,items:maps.filter(m=>m.type===t).sort((a,b)=>a.date.localeCompare(b.date))})).filter(g=>g.items.length);
+---
+<L title="الخرائط"><h1>الخرائط</h1>
+<p class="note">{maps.length} خريطة قديمة (قبل 1920) من نطاقات عامة، مع المصدر والرخصة. النقر على الخريطة يفتح نسخة أكبر. الصور المعروضة مصغّرة، والأصل بدقة عالية عبر صفحة المصدر.</p>
+<style>
+.mg{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin-bottom:28px}
+.mg figure{margin:0;background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.mg img{width:100%;display:block;background:#eee}
+.mg figcaption{padding:8px 10px;font-size:14px;line-height:1.7}
+.mg a{color:var(--acc)}
+</style>
+{groups.map(g=><section><h2>{g.t}</h2><div class="mg">
+{g.items.map(p=><figure>
+<a href={th(p.o,2400)} target="_blank" rel="noopener"><img src={th(p.o,600)} alt={p.title} loading="lazy"/></a>
+<figcaption><b>{p.title}</b><br/><span class="mut">{p.date} · {p.artist}</span><br/>
+<a href={p.license_link} target="_blank" rel="noopener">{p.license}</a> · <a href={p.source_url} target="_blank" rel="noopener">صفحة المصدر (ويكيميديا كومنز)</a></figcaption></figure>)}
+</div></section>)}
+</L>
