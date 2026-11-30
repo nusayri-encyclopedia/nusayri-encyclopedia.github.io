@@ -23,7 +23,7 @@ jobs:
       - run: npm install
       - name: Fetch texts
         run: |
-          for Z in 1l29C7yExrICVs-6T0kiyRWjV7-8kVAkB 1j3tsyb11rG9Wv9W3_izmSOzvmhh4NbSy 1-lWfJPM3dYk7F7ZM25OJTKOyMAfIGZCL 1BJgaucBHKymnHXe9RwfJcuPxTxJYvR82 1IOfM4kW4dQJZMRfqx88mCz94GOHvhUTD 14tDWser-SXOZA88ktwVTRa0Um1BHdVg0 1KxCuX_XRa5xRkZoAI6GHCvwuuL8lGGqj 1bf6gkr-t8CGFsnrWwxn45YappuUSLHrs 1HlkvqtlF0XbIwCBYJWoY4hOmFyRgfRwG 1yy_hq8ARvOQXinZextvbVR1SvDl1NISX 1QHOmRIvTmEiCxQj-fGlondVn3iN5ENnR 13WF66zAUDbHS6PuMt5N4ju54SQAJp3Jl 1ZuNZOy8bVb4u7ylg4BS_8z4dLhDtradB 1H0ZOXEAIDMR1ReC8B5CEPIkDwgYA_m3G 1sRLONZTBwQNSO-V05-90gDziOOjHPYoK; do
+          for Z in 1l29C7yExrICVs-6T0kiyRWjV7-8kVAkB 1j3tsyb11rG9Wv9W3_izmSOzvmhh4NbSy 1-lWfJPM3dYk7F7ZM25OJTKOyMAfIGZCL 1BJgaucBHKymnHXe9RwfJcuPxTxJYvR82 1IOfM4kW4dQJZMRfqx88mCz94GOHvhUTD 14tDWser-SXOZA88ktwVTRa0Um1BHdVg0 1KxCuX_XRa5xRkZoAI6GHCvwuuL8lGGqj 1bf6gkr-t8CGFsnrWwxn45YappuUSLHrs 1HlkvqtlF0XbIwCBYJWoY4hOmFyRgfRwG 1yy_hq8ARvOQXinZextvbVR1SvDl1NISX 1QHOmRIvTmEiCxQj-fGlondVn3iN5ENnR 13WF66zAUDbHS6PuMt5N4ju54SQAJp3Jl 1ZuNZOy8bVb4u7ylg4BS_8z4dLhDtradB 1H0ZOXEAIDMR1ReC8B5CEPIkDwgYA_m3G 1sRLONZTBwQNSO-V05-90gDziOOjHPYoK 1NjxHkO1rwBngVIcWo1zYKa3v5wfwYsO3; do
             curl -sL "https://drive.google.com/uc?export=download&confirm=t&id=$Z" -o z.zip && unzip -o z.zip -d src/data && rm z.zip
           done
           mkdir -p public/brand && cp src/data/brand/*.png public/brand/ && rm -rf src/data/brand
