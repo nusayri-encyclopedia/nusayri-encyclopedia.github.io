@@ -41,7 +41,9 @@ const periods = [...new Set(rows.map(r=>tagsAll[r.id]?.p).filter(Boolean))].sort
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:2px">
       {r.year && <span class="tag" title="التاريخ الهجري مقابل تقريبي">{yearLabel(r.year)}</span>}
       {full.has(r.id)
-        ? <span class="tag">منشور (ما قبل 1920)</span>
+        ? (r.rights === 'reserved'
+          ? <span class="tag">منشور (طبعة حديثة محفوظة الحقوق)</span>
+          : <span class="tag">منشور (ما قبل 1920)</span>)
         : r.cleared
         ? <span class="tag">قيد الإضافة</span>
         : <span class="tag">محجوب لحين التحقق</span>}
