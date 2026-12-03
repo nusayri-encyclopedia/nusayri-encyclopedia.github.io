@@ -35,3 +35,4 @@ jobs:
             if [ -z "$ok" ]; then echo "::error::failed to fetch valid zip for $Z after 4 attempts"; exit 1; fi
             unzip -o z.zip -d src/data
             rm z.zip
+          done
