@@ -108,7 +108,7 @@ const h = hijriYear(t.year);
     </div>
   )}
 
-  <p class="note fn-reviewer">الأسماء المحرفة والأرقام تحتاج مراجعة مع المصدر. هذه الترجمة غير محققة بعد.</p>
+  {!t.verified && <p class="note fn-reviewer">الأسماء المحرفة والأرقام تحتاج مراجعة مع المصدر. هذه الترجمة غير محققة بعد.</p>}
 
   {mapData && (
     <section class="mapcard" data-pagefind-ignore>
